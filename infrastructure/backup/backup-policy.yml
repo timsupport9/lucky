@@ -1,0 +1,4 @@
+schedule: "0 1 * * *"
+retention_days: 30
+encryption: AES-256
+targets: [postgresql, storage_bucket]

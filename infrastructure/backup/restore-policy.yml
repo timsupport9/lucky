@@ -1,0 +1,4 @@
+rpo_minutes: 60
+rto_minutes: 30
+drill_schedule: "0 3 * * 0"
+checks: [migration_version, ledger_balance, row_counts]

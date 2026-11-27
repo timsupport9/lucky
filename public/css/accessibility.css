@@ -1,0 +1,17 @@
+/* ExpertHub Accessibility Controls */
+:root {
+  --eh-font-scale: 1;
+  --eh-focus-color: #0f62fe;
+}
+html { font-size: calc(16px * var(--eh-font-scale, 1)); }
+:focus-visible { outline: 3px solid var(--eh-focus-color); outline-offset: 2px; }
+.eh-high-contrast { filter: contrast(1.25); }
+.eh-high-contrast body, .eh-high-contrast .eh-module-shell { background: #090d16 !important; color: #ffffff !important; }
+.eh-reduced-motion *, .eh-reduced-motion *::before, .eh-reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}

@@ -1,0 +1,6 @@
+/* ExpertHub Print Stylesheet */
+@media print {
+  nav, aside, .sidebar, .no-print, .eh-module-form, button { display: none !important; }
+  body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
+  .eh-module-shell, .eh-data-table { border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+}

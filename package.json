@@ -1,0 +1,50 @@
+{
+  "name": "experthub",
+  "version": "2.0.0",
+  "description": "ExpertHub harmonised project: runtime foundation plus integrated additions and packages",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "start:wired": "node server.wired.v3.example.js",
+    "dev:harmonised-additions": "node --watch server.js",
+    "lint": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');function walk(d){if(!fs.existsSync(d))return;for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory()&&e.name!=='node_modules')walk(p);else if(e.isFile()&&e.name.endsWith('.js'))cp.execFileSync(process.execPath,['--check',p],{stdio:'inherit'});}}walk('src');walk('scripts');walk('tests');if(fs.existsSync('server.js'))cp.execFileSync(process.execPath,['--check','server.js'],{stdio:'inherit'});\"",
+    "check:routes": "node scripts/check-routes.js",
+    "verify:build": "node scripts/verify-build.js",
+    "cleanup:dry": "node scripts/cleanup-stray-files.js",
+    "cleanup:apply": "node scripts/cleanup-stray-files.js --apply",
+    "migrations:dry": "node scripts/run-migrations.js",
+    "migrations:apply": "node scripts/run-migrations.js --apply",
+    "backups:verify": "node scripts/verify-backups.js",
+    "smoke": "node scripts/smoke-production.js",
+    "test:unit": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');const d='tests/unit';if(fs.existsSync(d))for(const f of fs.readdirSync(d).filter(x=>x.endsWith('.test.js')).sort())cp.execFileSync(process.execPath,[path.join(d,f)],{stdio:'inherit'});\"",
+    "test:integration": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');const d='tests/integration';if(fs.existsSync(d))for(const f of fs.readdirSync(d).filter(x=>x.endsWith('.test.js')).sort())cp.execFileSync(process.execPath,[path.join(d,f)],{stdio:'inherit'});\"",
+    "test": "node scripts/run-all-checks.js",
+    "verify:all": "npm run lint && npm run check:routes && npm test"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.7.4",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "crypto": "^1.0.1",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.2.0",
+    "express-validator": "^7.0.1",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.9.7",
+    "nanoid": "^3.3.7",
+    "nodemailer": "^6.9.13",
+    "socket.io": "^4.7.5",
+    "helmet": "^7.1.0"
+  },
+  "devDependencies": {
+    "pg": "^8.12.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

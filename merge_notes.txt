@@ -1,0 +1,21 @@
+TIMSUPPORT PROJECT — MERGED SOURCE ARCHIVES
+
+This archive combines:
+1. tims-backend-main.zip
+2. experthub-listed-files-complete.zip
+
+All files are placed under this single top-level folder.
+Original relative folders are preserved to keep application paths and imports intact.
+
+Merge rule:
+- Unique files from either archive are retained.
+- Where both archives contain the same relative path, the larger file is retained
+  as the more complete version; on equal sizes, the second archive is retained.
+- The three public error/offline HTML pages were retained from the first archive
+  because those versions are larger.
+
+Total files: 1091
+Overlapping paths resolved: 228
+
+This is a file merge, not a code audit or runtime validation. Review environment
+configuration and deployment settings before deploying the merged project.

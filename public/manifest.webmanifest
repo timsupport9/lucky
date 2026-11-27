@@ -1,0 +1,8 @@
+{
+  "name": "ExpertHub 2.0",
+  "short_name": "ExpertHub",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#6366f1",
+  "background_color": "#ffffff"
+}

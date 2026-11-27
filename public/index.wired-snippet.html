@@ -1,0 +1,10 @@
+<!-- Add this single line right before </body> in public/index.html (or include all scripts directly) -->
+<script src="/js/bootstrap/wire-added-ui.js"></script>
+<script>
+  (function () {
+    'use strict';
+    if (window.EHAddedViews && typeof window.EHAddedViews.loadAll === 'function') {
+      window.EHAddedViews.loadAll();
+    }
+  })();
+</script>

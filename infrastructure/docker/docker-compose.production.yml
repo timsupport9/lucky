@@ -1,0 +1,18 @@
+services:
+  app:
+    build: { context: ../.., dockerfile: infrastructure/docker/Dockerfile }
+    environment: { NODE_ENV: production, PORT: 3000 }
+    ports: ["3000:3000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: experthub, POSTGRES_USER: experthub, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U experthub"], interval: 10s, timeout: 5s, retries: 5 }
+  redis:
+    image: redis:7-alpine
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 10s, timeout: 5s, retries: 5 }
+volumes: { pgdata: {} }

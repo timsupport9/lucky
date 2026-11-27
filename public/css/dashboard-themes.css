@@ -1,0 +1,12 @@
+/* ExpertHub Role Dashboard Tokens */
+:root {
+  --eh-dash-bg: #f8fafc;
+  --eh-dash-card: #ffffff;
+  --eh-dash-border: #e2e8f0;
+  --eh-dash-accent: #2563eb;
+}
+[data-dashboard-role="learner"] { --eh-dash-accent: #0284c7; }
+[data-dashboard-role="expert"] { --eh-dash-accent: #059669; }
+[data-dashboard-role="admin"] { --eh-dash-accent: #b45309; }
+[data-dashboard-role="institution"] { --eh-dash-accent: #4f46e5; }
+.eh-module-shell { background: var(--eh-dash-card); border: 1px solid var(--eh-dash-border); border-radius: 10px; padding: 1.25rem; }

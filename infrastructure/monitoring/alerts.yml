@@ -1,0 +1,7 @@
+groups:
+  - name: experthub
+    rules:
+      - alert: ApiHigh5xxRate
+        expr: sum(rate(http_requests_total{status=~"5.."}[5m])) > 0.05
+        for: 5m
+        labels: { severity: critical }

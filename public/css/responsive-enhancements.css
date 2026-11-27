@@ -1,0 +1,10 @@
+/* ExpertHub Responsive Layout Helpers */
+.eh-table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.eh-data-table { width: 100%; border-collapse: collapse; }
+.eh-data-table th, .eh-data-table td { padding: 0.625rem 0.75rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
+@media (max-width: 767px) {
+  .eh-module-form { display: flex; flex-direction: column; gap: 0.75rem; }
+}
+@media (min-width: 1440px) {
+  .eh-module-shell { max-width: 1360px; margin-inline: auto; }
+}

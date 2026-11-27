@@ -1,0 +1,121 @@
+'use strict';
+
+const affiliate_managementRouter = require('./affiliate-management');
+const { createApiLifecycleRouter } = require('./api-lifecycle');
+const budget_managementRouter = require('./budget-management');
+const business_opportunitiesRouter = require('./business-opportunities');
+const chargebacksRouter = require('./chargebacks');
+const commission_managementRouter = require('./commission-management');
+const { createCommunicationArchitectureRouter } = require('./communication-architecture');
+const { createContentRightsRouter } = require('./content-rights');
+const contract_signaturesRouter = require('./contract-signatures');
+const { createCostManagementRouter } = require('./cost-management');
+const data_qualityRouter = require('./data-quality');
+const { createDeveloperPlatformRouter } = require('./developer-platform');
+const digital_productsRouter = require('./digital-products');
+const { createDigitalTrustRouter } = require('./digital-trust');
+const { createExaminationIntegrityRouter } = require('./examination-integrity');
+const { createExpansionControlRouter } = require('./expansion-control');
+const expense_managementRouter = require('./expense-management');
+const { createExperimentationRouter } = require('./experimentation');
+const financial_statementsRouter = require('./financial-statements');
+const gift_cardsRouter = require('./gift-cards');
+const { createIncidentManagementRouter } = require('./incident-management');
+const { createInformationLifecycleRouter } = require('./information-lifecycle');
+const { createInfrastructureCostsRouter } = require('./infrastructure-costs');
+const { createIntegrationMarketplaceRouter } = require('./integration-marketplace');
+const { createIntellectualPropertyRouter } = require('./intellectual-property');
+const legal_case_managementRouter = require('./legal-case-management');
+const { createLocalizationRouter } = require('./localization');
+const loyalty_programmesRouter = require('./loyalty-programmes');
+const { createMultiRegionRouter } = require('./multi-region');
+const { createOfflineEngineRouter } = require('./offline-engine');
+const { createOrganizationsRouter } = require('./organizations');
+const platform_configurationRouter = require('./platform-configuration');
+const { createPlatformExperimentationRouter } = require('./platform-experimentation');
+const { createPlatformHealthRouter } = require('./platform-health');
+const procurementRouter = require('./procurement');
+const { createProfessionalAccreditationRouter } = require('./professional-accreditation');
+const promotions_engineRouter = require('./promotions-engine');
+const recommendation_feedbackRouter = require('./recommendation-feedback');
+const refund_automationRouter = require('./refund-automation');
+const { createResearchInnovationRouter } = require('./research-innovation');
+const resource_licensingRouter = require('./resource-licensing');
+const rfqRouter = require('./rfq');
+const { createRulesEngineRouter } = require('./rules-engine');
+const service_contractsRouter = require('./service-contracts');
+const { createServiceLevelManagementRouter } = require('./service-level-management');
+const service_packagesRouter = require('./service-packages');
+const subscriptions_billingRouter = require('./subscriptions-billing');
+const supplier_managementRouter = require('./supplier-management');
+const tax_complianceRouter = require('./tax-compliance');
+const { createTimetableOptimizationRouter } = require('./timetable-optimization');
+const { createVirtualLaboratoriesRouter } = require('./virtual-laboratories');
+const { createVulnerabilityManagementRouter } = require('./vulnerability-management');
+const waitlist_managementRouter = require('./waitlist-management');
+
+/**
+ * Master route registrar for all 53 net-new ExpertHub API modules
+ * (26 commerce/compliance/operations routes + 27 ported monorepo domain routes).
+ *
+ * Usage in your existing server.js / app.js:
+ *   const { registerAllExpertHubAdditions } = require('./src/routes/register-all-additions');
+ *   registerAllExpertHubAdditions(app, { db });
+ */
+function registerAllExpertHubAdditions(app, { db = null } = {}) {
+  app.use('/api/v1/affiliate-management', affiliate_managementRouter);
+  app.use('/api/v1/api-lifecycle', createApiLifecycleRouter({ db }));
+  app.use('/api/v1/budget-management', budget_managementRouter);
+  app.use('/api/v1/business-opportunities', business_opportunitiesRouter);
+  app.use('/api/v1/chargebacks', chargebacksRouter);
+  app.use('/api/v1/commission-management', commission_managementRouter);
+  app.use('/api/v1/communication-architecture', createCommunicationArchitectureRouter({ db }));
+  app.use('/api/v1/content-rights', createContentRightsRouter({ db }));
+  app.use('/api/v1/contract-signatures', contract_signaturesRouter);
+  app.use('/api/v1/cost-management', createCostManagementRouter({ db }));
+  app.use('/api/v1/data-quality', data_qualityRouter);
+  app.use('/api/v1/developer-platform', createDeveloperPlatformRouter({ db }));
+  app.use('/api/v1/digital-products', digital_productsRouter);
+  app.use('/api/v1/digital-trust', createDigitalTrustRouter({ db }));
+  app.use('/api/v1/examination-integrity', createExaminationIntegrityRouter({ db }));
+  app.use('/api/v1/expansion-control', createExpansionControlRouter({ db }));
+  app.use('/api/v1/expense-management', expense_managementRouter);
+  app.use('/api/v1/experimentation', createExperimentationRouter({ db }));
+  app.use('/api/v1/financial-statements', financial_statementsRouter);
+  app.use('/api/v1/gift-cards', gift_cardsRouter);
+  app.use('/api/v1/incident-management', createIncidentManagementRouter({ db }));
+  app.use('/api/v1/information-lifecycle', createInformationLifecycleRouter({ db }));
+  app.use('/api/v1/infrastructure-costs', createInfrastructureCostsRouter({ db }));
+  app.use('/api/v1/integration-marketplace', createIntegrationMarketplaceRouter({ db }));
+  app.use('/api/v1/intellectual-property', createIntellectualPropertyRouter({ db }));
+  app.use('/api/v1/legal-case-management', legal_case_managementRouter);
+  app.use('/api/v1/localization', createLocalizationRouter({ db }));
+  app.use('/api/v1/loyalty-programmes', loyalty_programmesRouter);
+  app.use('/api/v1/multi-region', createMultiRegionRouter({ db }));
+  app.use('/api/v1/offline-engine', createOfflineEngineRouter({ db }));
+  app.use('/api/v1/organizations', createOrganizationsRouter({ db }));
+  app.use('/api/v1/platform-configuration', platform_configurationRouter);
+  app.use('/api/v1/platform-experimentation', createPlatformExperimentationRouter({ db }));
+  app.use('/api/v1/platform-health', createPlatformHealthRouter({ db }));
+  app.use('/api/v1/procurement', procurementRouter);
+  app.use('/api/v1/professional-accreditation', createProfessionalAccreditationRouter({ db }));
+  app.use('/api/v1/promotions-engine', promotions_engineRouter);
+  app.use('/api/v1/recommendation-feedback', recommendation_feedbackRouter);
+  app.use('/api/v1/refund-automation', refund_automationRouter);
+  app.use('/api/v1/research-innovation', createResearchInnovationRouter({ db }));
+  app.use('/api/v1/resource-licensing', resource_licensingRouter);
+  app.use('/api/v1/rfq', rfqRouter);
+  app.use('/api/v1/rules-engine', createRulesEngineRouter({ db }));
+  app.use('/api/v1/service-contracts', service_contractsRouter);
+  app.use('/api/v1/service-level-management', createServiceLevelManagementRouter({ db }));
+  app.use('/api/v1/service-packages', service_packagesRouter);
+  app.use('/api/v1/subscriptions-billing', subscriptions_billingRouter);
+  app.use('/api/v1/supplier-management', supplier_managementRouter);
+  app.use('/api/v1/tax-compliance', tax_complianceRouter);
+  app.use('/api/v1/timetable-optimization', createTimetableOptimizationRouter({ db }));
+  app.use('/api/v1/virtual-laboratories', createVirtualLaboratoriesRouter({ db }));
+  app.use('/api/v1/vulnerability-management', createVulnerabilityManagementRouter({ db }));
+  app.use('/api/v1/waitlist-management', waitlist_managementRouter);
+}
+
+module.exports = { registerAllExpertHubAdditions };
