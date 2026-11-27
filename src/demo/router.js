@@ -1,12 +1,10 @@
-/* ============================================================
-   Demo router aggregator — intercepts /api/* when ctx.demo.active
-   Modules are checked in order; first handler returning true wins.
-   ============================================================ */
+'use strict';
+
 const express = require('express');
 const ctx = require('../context');
 
 const modules = [
-  require('./public'),      // landing page (no auth required)
+  require('./public'),
   require('./auth'),
   require('./common'),
   require('./eschool'),
@@ -17,6 +15,7 @@ const modules = [
   require('./admin'),
   require('./institution'),
   require('./workspace'),
+  require('./v1-additions'),
 ];
 
 function mountDemoRouter(app) {
