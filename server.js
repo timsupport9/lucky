@@ -1,7 +1,9 @@
 /* ============================================================
    ExpertHub 2.0 — thin bootstrap (Harmonised with Batches 5–8 & Ported Routes)
-   Wires: config → context → demo store → express app → routes → sockets → jobs
+   Wires: config -> context -> demo store -> express app -> routes -> sockets -> jobs
    ============================================================ */
+'use strict';
+
 require('dotenv').config();
 
 const http = require('http');
@@ -35,14 +37,29 @@ function tryRequire(modulePath) {
   }
 }
 
-const createCalendarRouter = tryRequire('./src/routes/calendar');
-const createCertificatesRouter = tryRequire('./src/routes/certificates');
-const createAnnouncementsRouter = tryRequire('./src/routes/announcements');
-const createAssessmentsRouter = tryRequire('./src/routes/assessments');
-const createMentorshipRouter = tryRequire('./src/routes/mentorship');
-const createSessionsRouter = tryRequire('./src/routes/sessions');
-const createPrivacyRouter = tryRequire('./src/routes/privacy');
-const registerPortedMonorepoRoutes = tryRequire('./src/routes/register-ported-monorepo-routes');
+function resolveFactoryOrRouter(mod) {
+  if (!mod) return null;
+  if (typeof mod === 'function') return mod;
+  if (typeof mod === 'object') {
+    if (typeof mod.default === 'function') return mod.default;
+    const factoryKey = Object.keys(mod).find(
+      (k) => /^create[A-Z].*Router$/.test(k) && typeof mod[k] === 'function'
+    );
+    if (factoryKey) return mod[factoryKey];
+  }
+  return mod;
+}
+
+const calendarRouterModule = resolveFactoryOrRouter(tryRequire('./src/routes/calendar'));
+const certificatesRouterModule = resolveFactoryOrRouter(tryRequire('./src/routes/certificates'));
+const announcementsRouterModule = resolveFactoryOrRouter(tryRequire('./src/routes/announcements'));
+const assessmentsRouterModule = resolveFactoryOrRouter(tryRequire('./src/routes/assessments'));
+const mentorshipRouterModule = resolveFactoryOrRouter(tryRequire('./src/routes/mentorship'));
+const sessionsRouterModule = resolveFactoryOrRouter(tryRequire('./src/routes/sessions'));
+const privacyRouterModule = resolveFactoryOrRouter(tryRequire('./src/routes/privacy'));
+const portedRoutesModule = resolveFactoryOrRouter(
+  tryRequire('./src/routes/register-ported-monorepo-routes')
+);
 
 const { runPayoutReconcile } = tryRequire('./src/jobs/payout-reconcile') || {};
 const { runAssessmentReminders } = tryRequire('./src/jobs/assessment-reminders') || {};
@@ -58,14 +75,28 @@ function resolveDb() {
   return ctx.db || null;
 }
 
+function isExpressRouter(candidate) {
+  return Boolean(candidate && typeof candidate === 'function' && typeof candidate.use === 'function');
+}
+
 function attachRouterIfPresent(app, mountPath, factoryOrRouter, deps) {
-  if (!factoryOrRouter) return;
-  if (typeof factoryOrRouter === 'function') {
-    const router = factoryOrRouter(deps);
-    if (router) app.use(mountPath, router);
+  const target = resolveFactoryOrRouter(factoryOrRouter);
+  if (!target) return;
+
+  if (isExpressRouter(target)) {
+    app.use(mountPath, target);
     return;
   }
-  app.use(mountPath, factoryOrRouter);
+
+  if (typeof target === 'function') {
+    const resolved = target(deps);
+    if (resolved) {
+      app.use(mountPath, resolved);
+    }
+    return;
+  }
+
+  app.use(mountPath, target);
 }
 
 (async () => {
@@ -109,23 +140,23 @@ function attachRouterIfPresent(app, mountPath, factoryOrRouter, deps) {
 
   /* Mount Batch 5–7 & harmonised API routes */
   const dbRef = resolveDb();
-  const routeDeps = { db: dbRef, ctx, config };
+  const routeDeps = { db: dbRef, getDb: resolveDb, ctx, config };
 
-  attachRouterIfPresent(app, '/api/calendar', createCalendarRouter, routeDeps);
-  attachRouterIfPresent(app, '/api', createCertificatesRouter, routeDeps);
-  attachRouterIfPresent(app, '/api/announcements', createAnnouncementsRouter, routeDeps);
-  attachRouterIfPresent(app, '/api/assessments', createAssessmentsRouter, routeDeps);
-  attachRouterIfPresent(app, '/api/mentorship', createMentorshipRouter, routeDeps);
-  attachRouterIfPresent(app, '/api/sessions', createSessionsRouter, routeDeps);
-  attachRouterIfPresent(app, '/api/privacy', createPrivacyRouter, routeDeps);
+  attachRouterIfPresent(app, '/api/calendar', calendarRouterModule, routeDeps);
+  attachRouterIfPresent(app, '/api', certificatesRouterModule, routeDeps);
+  attachRouterIfPresent(app, '/api/announcements', announcementsRouterModule, routeDeps);
+  attachRouterIfPresent(app, '/api/assessments', assessmentsRouterModule, routeDeps);
+  attachRouterIfPresent(app, '/api/mentorship', mentorshipRouterModule, routeDeps);
+  attachRouterIfPresent(app, '/api/sessions', sessionsRouterModule, routeDeps);
+  attachRouterIfPresent(app, '/api/privacy', privacyRouterModule, routeDeps);
 
-  if (typeof registerPortedMonorepoRoutes === 'function') {
-    await registerPortedMonorepoRoutes(app, routeDeps);
+  if (typeof portedRoutesModule === 'function') {
+    await portedRoutesModule(app, routeDeps);
   } else if (
-    registerPortedMonorepoRoutes &&
-    typeof registerPortedMonorepoRoutes.registerPortedMonorepoRoutes === 'function'
+    portedRoutesModule &&
+    typeof portedRoutesModule.registerPortedMonorepoRoutes === 'function'
   ) {
-    await registerPortedMonorepoRoutes.registerPortedMonorepoRoutes(app, routeDeps);
+    await portedRoutesModule.registerPortedMonorepoRoutes(app, routeDeps);
   }
 
   /* 5. Static assets + SPA fallback (dynamic landing page served from index.html) */
@@ -139,7 +170,7 @@ function attachRouterIfPresent(app, mountPath, factoryOrRouter, deps) {
   ctx.io = attachSocket(server);
 
   server.listen(config.port, () => {
-    console.log(`\n  ExpertHub 2.0 API → http://localhost:${config.port}`);
+    console.log(`\n  ExpertHub 2.0 API -> http://localhost:${config.port}`);
     console.log(`   Environment: ${config.env}`);
     console.log(`   Health:      http://localhost:${config.port}/api/health`);
     console.log(`   Landing:     http://localhost:${config.port}/api/public/landing`);
