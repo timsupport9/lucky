@@ -1,5 +1,10 @@
 'use strict';
 
+const express = require('express');
+const ctx = require('../context');
+const config = require('../config');
+const { getPool } = require('../lib/db');
+
 const affiliate_managementRouter = require('./affiliate-management');
 const { createApiLifecycleRouter } = require('./api-lifecycle');
 const budget_managementRouter = require('./budget-management');
@@ -55,67 +60,81 @@ const { createVulnerabilityManagementRouter } = require('./vulnerability-managem
 const waitlist_managementRouter = require('./waitlist-management');
 
 /**
- * Master route registrar for all 53 net-new ExpertHub API modules
- * (26 commerce/compliance/operations routes + 27 ported monorepo domain routes).
- *
- * Usage in your existing server.js / app.js:
- *   const { registerAllExpertHubAdditions } = require('./src/routes/register-all-additions');
- *   registerAllExpertHubAdditions(app, { db });
+ * Master route registrar for all 53 net-new ExpertHub API modules.
+ * Injects live DB pool, ctx, and config into both factory routers and standalone routers.
  */
-function registerAllExpertHubAdditions(app, { db = null } = {}) {
-  app.use('/api/v1/affiliate-management', affiliate_managementRouter);
-  app.use('/api/v1/api-lifecycle', createApiLifecycleRouter({ db }));
-  app.use('/api/v1/budget-management', budget_managementRouter);
-  app.use('/api/v1/business-opportunities', business_opportunitiesRouter);
-  app.use('/api/v1/chargebacks', chargebacksRouter);
-  app.use('/api/v1/commission-management', commission_managementRouter);
-  app.use('/api/v1/communication-architecture', createCommunicationArchitectureRouter({ db }));
-  app.use('/api/v1/content-rights', createContentRightsRouter({ db }));
-  app.use('/api/v1/contract-signatures', contract_signaturesRouter);
-  app.use('/api/v1/cost-management', createCostManagementRouter({ db }));
-  app.use('/api/v1/data-quality', data_qualityRouter);
-  app.use('/api/v1/developer-platform', createDeveloperPlatformRouter({ db }));
-  app.use('/api/v1/digital-products', digital_productsRouter);
-  app.use('/api/v1/digital-trust', createDigitalTrustRouter({ db }));
-  app.use('/api/v1/examination-integrity', createExaminationIntegrityRouter({ db }));
-  app.use('/api/v1/expansion-control', createExpansionControlRouter({ db }));
-  app.use('/api/v1/expense-management', expense_managementRouter);
-  app.use('/api/v1/experimentation', createExperimentationRouter({ db }));
-  app.use('/api/v1/financial-statements', financial_statementsRouter);
-  app.use('/api/v1/gift-cards', gift_cardsRouter);
-  app.use('/api/v1/incident-management', createIncidentManagementRouter({ db }));
-  app.use('/api/v1/information-lifecycle', createInformationLifecycleRouter({ db }));
-  app.use('/api/v1/infrastructure-costs', createInfrastructureCostsRouter({ db }));
-  app.use('/api/v1/integration-marketplace', createIntegrationMarketplaceRouter({ db }));
-  app.use('/api/v1/intellectual-property', createIntellectualPropertyRouter({ db }));
-  app.use('/api/v1/legal-case-management', legal_case_managementRouter);
-  app.use('/api/v1/localization', createLocalizationRouter({ db }));
-  app.use('/api/v1/loyalty-programmes', loyalty_programmesRouter);
-  app.use('/api/v1/multi-region', createMultiRegionRouter({ db }));
-  app.use('/api/v1/offline-engine', createOfflineEngineRouter({ db }));
-  app.use('/api/v1/organizations', createOrganizationsRouter({ db }));
-  app.use('/api/v1/platform-configuration', platform_configurationRouter);
-  app.use('/api/v1/platform-experimentation', createPlatformExperimentationRouter({ db }));
-  app.use('/api/v1/platform-health', createPlatformHealthRouter({ db }));
-  app.use('/api/v1/procurement', procurementRouter);
-  app.use('/api/v1/professional-accreditation', createProfessionalAccreditationRouter({ db }));
-  app.use('/api/v1/promotions-engine', promotions_engineRouter);
-  app.use('/api/v1/recommendation-feedback', recommendation_feedbackRouter);
-  app.use('/api/v1/refund-automation', refund_automationRouter);
-  app.use('/api/v1/research-innovation', createResearchInnovationRouter({ db }));
-  app.use('/api/v1/resource-licensing', resource_licensingRouter);
-  app.use('/api/v1/rfq', rfqRouter);
-  app.use('/api/v1/rules-engine', createRulesEngineRouter({ db }));
-  app.use('/api/v1/service-contracts', service_contractsRouter);
-  app.use('/api/v1/service-level-management', createServiceLevelManagementRouter({ db }));
-  app.use('/api/v1/service-packages', service_packagesRouter);
-  app.use('/api/v1/subscriptions-billing', subscriptions_billingRouter);
-  app.use('/api/v1/supplier-management', supplier_managementRouter);
-  app.use('/api/v1/tax-compliance', tax_complianceRouter);
-  app.use('/api/v1/timetable-optimization', createTimetableOptimizationRouter({ db }));
-  app.use('/api/v1/virtual-laboratories', createVirtualLaboratoriesRouter({ db }));
-  app.use('/api/v1/vulnerability-management', createVulnerabilityManagementRouter({ db }));
-  app.use('/api/v1/waitlist-management', waitlist_managementRouter);
+function registerAllExpertHubAdditions(app, deps = {}) {
+  const resolveDb = () => deps.db || ctx.db || getPool();
+  const v1 = express.Router();
+
+  v1.use((req, _res, next) => {
+    req.db = resolveDb();
+    req.ctx = ctx;
+    req.config = config;
+    if (req.user && !req.tenantId) {
+      req.tenantId = req.user.institution_id || req.user.organization_id || null;
+    }
+    next();
+  });
+
+  const db = resolveDb();
+  const factoryDeps = { db, getDb: resolveDb, ctx, config };
+
+  v1.use('/affiliate-management', affiliate_managementRouter);
+  v1.use('/api-lifecycle', createApiLifecycleRouter(factoryDeps));
+  v1.use('/budget-management', budget_managementRouter);
+  v1.use('/business-opportunities', business_opportunitiesRouter);
+  v1.use('/chargebacks', chargebacksRouter);
+  v1.use('/commission-management', commission_managementRouter);
+  v1.use('/communication-architecture', createCommunicationArchitectureRouter(factoryDeps));
+  v1.use('/content-rights', createContentRightsRouter(factoryDeps));
+  v1.use('/contract-signatures', contract_signaturesRouter);
+  v1.use('/cost-management', createCostManagementRouter(factoryDeps));
+  v1.use('/data-quality', data_qualityRouter);
+  v1.use('/developer-platform', createDeveloperPlatformRouter(factoryDeps));
+  v1.use('/digital-products', digital_productsRouter);
+  v1.use('/digital-trust', createDigitalTrustRouter(factoryDeps));
+  v1.use('/examination-integrity', createExaminationIntegrityRouter(factoryDeps));
+  v1.use('/expansion-control', createExpansionControlRouter(factoryDeps));
+  v1.use('/expense-management', expense_managementRouter);
+  v1.use('/experimentation', createExperimentationRouter(factoryDeps));
+  v1.use('/financial-statements', financial_statementsRouter);
+  v1.use('/gift-cards', gift_cardsRouter);
+  v1.use('/incident-management', createIncidentManagementRouter(factoryDeps));
+  v1.use('/information-lifecycle', createInformationLifecycleRouter(factoryDeps));
+  v1.use('/infrastructure-costs', createInfrastructureCostsRouter(factoryDeps));
+  v1.use('/integration-marketplace', createIntegrationMarketplaceRouter(factoryDeps));
+  v1.use('/intellectual-property', createIntellectualPropertyRouter(factoryDeps));
+  v1.use('/legal-case-management', legal_case_managementRouter);
+  v1.use('/localization', createLocalizationRouter(factoryDeps));
+  v1.use('/loyalty-programmes', loyalty_programmesRouter);
+  v1.use('/multi-region', createMultiRegionRouter(factoryDeps));
+  v1.use('/offline-engine', createOfflineEngineRouter(factoryDeps));
+  v1.use('/organizations', createOrganizationsRouter(factoryDeps));
+  v1.use('/platform-configuration', platform_configurationRouter);
+  v1.use('/platform-experimentation', createPlatformExperimentationRouter(factoryDeps));
+  v1.use('/platform-health', createPlatformHealthRouter(factoryDeps));
+  v1.use('/procurement', procurementRouter);
+  v1.use('/professional-accreditation', createProfessionalAccreditationRouter(factoryDeps));
+  v1.use('/promotions-engine', promotions_engineRouter);
+  v1.use('/recommendation-feedback', recommendation_feedbackRouter);
+  v1.use('/refund-automation', refund_automationRouter);
+  v1.use('/research-innovation', createResearchInnovationRouter(factoryDeps));
+  v1.use('/resource-licensing', resource_licensingRouter);
+  v1.use('/rfq', rfqRouter);
+  v1.use('/rules-engine', createRulesEngineRouter(factoryDeps));
+  v1.use('/service-contracts', service_contractsRouter);
+  v1.use('/service-level-management', createServiceLevelManagementRouter(factoryDeps));
+  v1.use('/service-packages', service_packagesRouter);
+  v1.use('/subscriptions-billing', subscriptions_billingRouter);
+  v1.use('/supplier-management', supplier_managementRouter);
+  v1.use('/tax-compliance', tax_complianceRouter);
+  v1.use('/timetable-optimization', createTimetableOptimizationRouter(factoryDeps));
+  v1.use('/virtual-laboratories', createVirtualLaboratoriesRouter(factoryDeps));
+  v1.use('/vulnerability-management', createVulnerabilityManagementRouter(factoryDeps));
+  v1.use('/waitlist-management', waitlist_managementRouter);
+
+  app.use('/api/v1', v1);
 }
 
 module.exports = { registerAllExpertHubAdditions };
